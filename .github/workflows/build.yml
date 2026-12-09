@@ -1,0 +1,32 @@
+name: Build victory.exe
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        run: rustup show active-toolchain
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked -p victory
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          New-Item -ItemType Directory out\target\release | Out-Null
+          Copy-Item target\release\victory.exe out\target\release\
+          Copy-Item Play-4GB-VRAM.cmd, Play-VIctory.cmd, victory.example.toml, README.md out\
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VIctory-LITE-windows
+          path: out
